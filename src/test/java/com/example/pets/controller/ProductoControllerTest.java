@@ -51,4 +51,37 @@ class ProductoControllerTest {
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.message", containsString("No se encontro")));
     }
+
+    @Test
+    void listarTodosRetornaColeccionConLinkSelf() throws Exception {
+        Producto producto = new Producto();
+        producto.setId(1L);
+        producto.setNombre("Collar");
+        producto.setPrecio(12990.0);
+
+        when(productoService.listarTodos()).thenReturn(java.util.List.of(producto));
+
+        mockMvc.perform(get("/productos"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$._embedded..nombre", org.hamcrest.Matchers.hasItem("Collar")))
+                .andExpect(jsonPath("$._links.self.href", containsString("/productos")));
+    }
+
+    @Test
+    void crearProductoRetornaCreatedConBody() throws Exception {
+        Producto producto = new Producto();
+        producto.setId(10L);
+        producto.setNombre("Correa");
+        producto.setPrecio(15990.0);
+
+        when(productoService.crearProducto(org.mockito.ArgumentMatchers.any(Producto.class))).thenReturn(producto);
+
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/productos")
+                        .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                        .content("{\"nombre\":\"Correa\",\"precio\":15990.0}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").value(10))
+                .andExpect(jsonPath("$.nombre").value("Correa"))
+                .andExpect(jsonPath("$.precio").value(15990.0));
+    }
 }
